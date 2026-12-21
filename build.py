@@ -60,7 +60,12 @@ def main():
     else:
         icon = os.path.join(HERE, "build", "hellhonk.ico")
         make_ico(icon)
-        subprocess.check_call(common + ["--onefile", "--icon", icon, "hellhonk.py"])
+        # the version info carries the tag that the CC Game Launcher looks for
+        import cc_tag
+        from version import APP_VERSION, EXE_NAME
+        info = os.path.join(HERE, "build", "version_info.txt")
+        cc_tag.write_version_file(info, "hellhonk", "HONK", APP_VERSION, EXE_NAME)
+        subprocess.check_call(common + ["--onefile", "--icon", icon, "--version-file", info, "hellhonk.py"])
         exe = os.path.join(HERE, "dist", "HellHonk.exe")
         print("built %s (%.1f MB)" % (exe, os.path.getsize(exe) / 1e6))
 

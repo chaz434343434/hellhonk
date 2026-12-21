@@ -22,6 +22,7 @@ from audio import SR, build_sfx, song_samples, to_sound
 from level import EPISODES, Level, MH, MW, NUM_LEVELS, episode_of
 from pixelfont import GLYPHS, PixelFont, text_width
 from updater import Updater, cleanup_old
+import cc_promo
 from version import APP_VERSION
 
 VERSION = "hellhonk-" + APP_VERSION       # co-op players must match exactly
@@ -765,6 +766,7 @@ class Game:
         self.boss_frac = None
         self.automap = False
         self.updater = Updater()
+        self.promo = cc_promo.Promo()
         if not headless:
             cleanup_old()
             self.updater.check_async()
@@ -2963,6 +2965,8 @@ class Game:
 
     def present(self):
         self.compose(self.window)
+        if self.mode == "title" and not self.menu_open:
+            self.promo.draw(self.window)
         pygame.display.flip()
 
     # ------------------------------------------------------------- main loop
@@ -3099,6 +3103,8 @@ class Game:
             self.t += 0 if self.mode == "play" else dt
             inp = {}
             for ev in pygame.event.get():
+                if self.mode == "title" and not self.menu_open and self.promo.handle(ev):
+                    continue
                 if ev.type == pygame.QUIT:
                     running = False
                 elif ev.type == pygame.VIDEORESIZE and not self.fullscreen:
