@@ -21,6 +21,7 @@ from assets import VEST_COLORS, Assets
 from audio import SR, build_sfx, song_samples, to_sound
 from level import EPISODES, Level, MH, MW, NUM_LEVELS, episode_of
 from pixelfont import GLYPHS, PixelFont, text_width
+import cc_crash
 from updater import Updater, cleanup_old
 import cc_promo
 from version import APP_VERSION
@@ -3754,16 +3755,8 @@ def main():
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception:
-        import traceback
-        log = os.path.join(os.path.dirname(SAVE), "crash.log")
-        try:
-            os.makedirs(os.path.dirname(log), exist_ok=True)
-            with open(log, "a") as f:
-                f.write("\n=== %s v%s ===\n" % (time.ctime(), APP_VERSION))
-                traceback.print_exc(file=f)
-        except OSError:
-            pass
-        raise
+    # --update-now / --report-version are self-update test hooks, like --selftest: they never write crash logs
+    if any(a in ("--update-now", "--report-version") for a in sys.argv[1:]):
+        os.environ["CC_NO_LOG"] = "1"
+    # crashes go to <your folder>\\CC Games\\logs\\HONK.log (plain text on this PC, never sent anywhere)
+    cc_crash.run(main, "HONK", APP_VERSION)
