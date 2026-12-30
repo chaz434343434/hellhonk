@@ -1,4 +1,6 @@
 @echo off
 cd /d "%~dp0"
-py -3.9 -W ignore hellhonk.py
+set PY=py -3.9
+if exist "%~dp0.venv\Scripts\python.exe" set PY="%~dp0.venv\Scripts\python.exe"
+%PY% -W ignore hellhonk.py
 if errorlevel 1 pause
